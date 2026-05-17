@@ -1,0 +1,399 @@
+# Decap CMS Configuration for angistudio.dev
+# Dokumentasi: https://decapcms.org/docs/
+
+# ============================================================
+# BACKEND CONFIG
+# Ganti dengan GitHub backend saat production di Vercel
+# ============================================================
+# Untuk PRODUCTION (uncomment ini, comment backend local):
+# backend:
+#   name: github
+#   repo: angipermana/angipermana  # ganti dengan username/repo GitHub Anda
+#   branch: main
+
+# Untuk LOCAL DEVELOPMENT (aktif sekarang):
+backend:
+  name: local
+
+local_backend: true
+
+# ============================================================
+# MEDIA / FILE UPLOAD
+# ============================================================
+media_folder: "public/uploads"
+public_folder: "/uploads"
+
+# ============================================================
+# LOCALE
+# ============================================================
+locale: id
+
+# ============================================================
+# COLLECTIONS
+# ============================================================
+collections:
+
+  # ----------------------------------------------------------
+  # BLOG - Bahasa Inggris
+  # ----------------------------------------------------------
+  - name: "blog_en"
+    label: "📝 Blog (English)"
+    label_singular: "Blog Post (EN)"
+    folder: "src/content/blog/en"
+    create: true
+    slug: "{{slug}}"
+    extension: "mdx"
+    format: "frontmatter"
+    editor:
+      preview: false
+    fields:
+      - label: "Judul"
+        name: "title"
+        widget: "string"
+        hint: "Judul artikel yang menarik dan mengandung keyword utama"
+
+      - label: "Deskripsi (SEO Meta)"
+        name: "description"
+        widget: "string"
+        pattern: ['^.{0,160}$', "Maksimal 160 karakter"]
+        hint: "Deskripsi untuk Google Search (maks 160 karakter)"
+
+      - label: "Tanggal Publish"
+        name: "publishDate"
+        widget: "datetime"
+        format: "YYYY-MM-DD"
+        date_format: "DD MMM YYYY"
+        time_format: false
+        default: ""
+
+      - label: "Kategori"
+        name: "category"
+        widget: "select"
+        options:
+          - { label: "Web Development", value: "web-dev" }
+          - { label: "SEO", value: "seo" }
+          - { label: "Digital Marketing", value: "digital-marketing" }
+          - { label: "Odoo ERP", value: "odoo" }
+
+      - label: "Tags"
+        name: "tags"
+        widget: "list"
+        hint: "Pisahkan dengan Enter. Contoh: wordpress, seo, performance"
+
+      - label: "Bahasa"
+        name: "lang"
+        widget: "hidden"
+        default: "en"
+
+      - label: "Author"
+        name: "author"
+        widget: "string"
+        default: "Angi"
+
+      - label: "Cover Image"
+        name: "coverImage"
+        widget: "image"
+        required: false
+        multiple: false
+
+      - label: "Tampilkan di Homepage (Featured)"
+        name: "featured"
+        widget: "boolean"
+        default: false
+
+      - label: "Draft (Jangan Publish)"
+        name: "draft"
+        widget: "boolean"
+        default: false
+
+      - label: "Isi Artikel"
+        name: "body"
+        widget: "markdown"
+        hint: "Tulis artikel dalam format Markdown. Mendukung heading, list, code block, dll."
+
+  # ----------------------------------------------------------
+  # BLOG - Bahasa Indonesia
+  # ----------------------------------------------------------
+  - name: "blog_id"
+    label: "📝 Blog (Indonesia)"
+    label_singular: "Artikel Blog (ID)"
+    folder: "src/content/blog/id"
+    create: true
+    slug: "{{slug}}"
+    extension: "mdx"
+    format: "frontmatter"
+    editor:
+      preview: false
+    fields:
+      - label: "Judul Artikel"
+        name: "title"
+        widget: "string"
+        hint: "Judul yang menarik, mengandung keyword utama"
+
+      - label: "Deskripsi (SEO Meta)"
+        name: "description"
+        widget: "string"
+        pattern: ['^.{0,160}$', "Maksimal 160 karakter"]
+        hint: "Deskripsi singkat untuk Google (maks 160 karakter)"
+
+      - label: "Tanggal Publish"
+        name: "publishDate"
+        widget: "datetime"
+        format: "YYYY-MM-DD"
+        date_format: "DD MMM YYYY"
+        time_format: false
+
+      - label: "Kategori"
+        name: "category"
+        widget: "select"
+        options:
+          - { label: "Web Development", value: "web-dev" }
+          - { label: "SEO", value: "seo" }
+          - { label: "Digital Marketing", value: "digital-marketing" }
+          - { label: "Odoo ERP", value: "odoo" }
+
+      - label: "Tags"
+        name: "tags"
+        widget: "list"
+        hint: "Pisahkan dengan Enter. Contoh: wordpress, seo, performa"
+
+      - label: "Bahasa"
+        name: "lang"
+        widget: "hidden"
+        default: "id"
+
+      - label: "Author"
+        name: "author"
+        widget: "string"
+        default: "Angi"
+
+      - label: "Cover Image"
+        name: "coverImage"
+        widget: "image"
+        required: false
+
+      - label: "Tampilkan di Homepage (Featured)"
+        name: "featured"
+        widget: "boolean"
+        default: false
+
+      - label: "Draft (Simpan Tanpa Publish)"
+        name: "draft"
+        widget: "boolean"
+        default: false
+
+      - label: "Isi Artikel"
+        name: "body"
+        widget: "markdown"
+        hint: "Tulis artikel dalam format Markdown"
+
+  # ----------------------------------------------------------
+  # PORTFOLIO
+  # ----------------------------------------------------------
+  - name: "portfolio"
+    label: "🚀 Portfolio"
+    label_singular: "Project"
+    folder: "src/content/portfolio"
+    create: true
+    slug: "{{slug}}"
+    extension: "mdx"
+    format: "frontmatter"
+    editor:
+      preview: false
+    fields:
+      - label: "Nama Project"
+        name: "title"
+        widget: "string"
+
+      - label: "Deskripsi Singkat"
+        name: "description"
+        widget: "string"
+        hint: "1-2 kalimat deskripsi project"
+
+      - label: "Kategori"
+        name: "category"
+        widget: "select"
+        options:
+          - { label: "Website", value: "website" }
+          - { label: "SEO", value: "seo" }
+          - { label: "Odoo ERP", value: "odoo" }
+          - { label: "WordPress Plugin", value: "plugin" }
+          - { label: "Google/Meta Ads", value: "ads" }
+
+      - label: "Tech Stack"
+        name: "techStack"
+        widget: "list"
+        hint: "Teknologi yang digunakan. Contoh: Next.js, Tailwind, PostgreSQL"
+
+      - label: "Screenshots"
+        name: "images"
+        widget: "list"
+        field:
+          label: "Image Path"
+          name: "image"
+          widget: "image"
+
+      - label: "Tanggal Selesai"
+        name: "completedDate"
+        widget: "datetime"
+        format: "YYYY-MM-DD"
+        date_format: "DD MMM YYYY"
+        time_format: false
+
+      - label: "Nama Klien (boleh anonim)"
+        name: "clientName"
+        widget: "string"
+        required: false
+        hint: "Contoh: 'RetailCo (Anonymous)' atau nama perusahaan"
+
+      - label: "URL Live Website"
+        name: "liveUrl"
+        widget: "string"
+        required: false
+        hint: "https://example.com"
+
+      - label: "URL GitHub Repo"
+        name: "githubUrl"
+        widget: "string"
+        required: false
+
+      - label: "Tampilkan di Homepage (Featured)"
+        name: "featured"
+        widget: "boolean"
+        default: false
+
+      - label: "Deskripsi Detail (MDX)"
+        name: "body"
+        widget: "markdown"
+        hint: "Ceritakan detail proyek ini — tantangan, solusi, dan hasil"
+
+  # ----------------------------------------------------------
+  # WORDPRESS PLUGINS
+  # ----------------------------------------------------------
+  - name: "plugins"
+    label: "🔌 WordPress Plugins"
+    label_singular: "Plugin"
+    folder: "src/content/plugins"
+    create: true
+    slug: "{{slug}}"
+    extension: "mdx"
+    format: "frontmatter"
+    editor:
+      preview: false
+    fields:
+      - label: "Nama Plugin"
+        name: "name"
+        widget: "string"
+
+      - label: "Tagline (1 kalimat)"
+        name: "tagline"
+        widget: "string"
+        hint: "Satu kalimat deskripsi menarik. Contoh: 'Auto-generate perfect SEO meta tags'"
+
+      - label: "Harga (USD)"
+        name: "price"
+        widget: "number"
+        value_type: "float"
+        min: 0
+        step: 0.01
+
+      - label: "Mata Uang"
+        name: "currency"
+        widget: "string"
+        default: "USD"
+
+      - label: "Versi"
+        name: "version"
+        widget: "string"
+        hint: "Contoh: 1.0.0"
+
+      - label: "Link Beli (Gumroad/Lemon Squeezy)"
+        name: "buyUrl"
+        widget: "string"
+        hint: "https://gumroad.com/l/..."
+
+      - label: "Fitur-Fitur Plugin"
+        name: "features"
+        widget: "list"
+        hint: "Satu fitur per baris"
+
+      - label: "Tags"
+        name: "tags"
+        widget: "list"
+        hint: "Contoh: seo, meta, schema"
+
+      - label: "Screenshots"
+        name: "screenshots"
+        widget: "list"
+        field:
+          label: "Screenshot"
+          name: "screenshot"
+          widget: "image"
+
+      - label: "Tampilkan di Homepage (Featured)"
+        name: "featured"
+        widget: "boolean"
+        default: false
+
+      - label: "Deskripsi Lengkap (MDX)"
+        name: "body"
+        widget: "markdown"
+        hint: "Penjelasan detail plugin, cara install, FAQ"
+
+  # ----------------------------------------------------------
+  # TESTIMONIALS
+  # ----------------------------------------------------------
+  - name: "testimonials"
+    label: "⭐ Testimonials"
+    label_singular: "Testimonial"
+    folder: "src/content/testimonials"
+    create: true
+    slug: "testimonial-{{fields.clientName | slugify}}"
+    extension: "json"
+    format: "json"
+    editor:
+      preview: false
+    fields:
+      - label: "Nama Klien"
+        name: "clientName"
+        widget: "string"
+
+      - label: "Jabatan"
+        name: "clientTitle"
+        widget: "string"
+        hint: "Contoh: CEO / Head of Marketing / CTO"
+
+      - label: "Perusahaan"
+        name: "clientCompany"
+        widget: "string"
+
+      - label: "Foto Klien"
+        name: "clientAvatar"
+        widget: "image"
+        required: false
+
+      - label: "Isi Testimoni"
+        name: "content"
+        widget: "text"
+        hint: "Kutipan langsung dari klien"
+
+      - label: "Rating (1-5)"
+        name: "rating"
+        widget: "number"
+        value_type: "int"
+        min: 1
+        max: 5
+        default: 5
+
+      - label: "Project Terkait (slug)"
+        name: "projectSlug"
+        widget: "string"
+        required: false
+        hint: "Slug project portfolio terkait. Contoh: retailco-ecommerce"
+
+      - label: "Tanggal"
+        name: "date"
+        widget: "datetime"
+        format: "YYYY-MM-DD"
+        date_format: "DD MMM YYYY"
+        time_format: false

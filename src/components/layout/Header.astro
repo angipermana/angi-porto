@@ -1,0 +1,49 @@
+---
+import { getLangFromUrl, useTranslations } from '@/i18n/ui';
+import { ThemeToggle } from '@/components/ui/theme-toggle';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const isId = lang === 'id';
+
+const navItems = [
+  { href: `/${isId ? 'id/' : ''}`, label: t('nav.home') },
+  { href: `/${isId ? 'id/' : ''}about`, label: t('nav.about') },
+  { href: `/${isId ? 'id/' : ''}portfolio`, label: t('nav.portfolio') },
+  { href: `/${isId ? 'id/' : ''}services`, label: t('nav.services') },
+  { href: `/${isId ? 'id/' : ''}blog`, label: t('nav.blog') },
+  { href: `/${isId ? 'id/' : ''}plugins`, label: t('nav.plugins') },
+  { href: `/${isId ? 'id/' : ''}contact`, label: t('nav.contact') },
+];
+
+const toggleLangUrl = isId 
+  ? Astro.url.pathname.replace(/^\/id\/?/, '/') || '/'
+  : `/id${Astro.url.pathname}`;
+---
+
+<header class="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between">
+    <div class="flex items-center gap-6">
+      <a href={`/${isId ? 'id/' : ''}`} class="flex items-center space-x-2">
+        <span class="font-bold inline-block text-xl">AngiStudio.dev</span>
+      </a>
+      <nav class="hidden md:flex gap-6">
+        {navItems.map((item) => (
+          <a
+            href={item.href}
+            class="transition-colors hover:text-foreground/80 text-foreground/60 text-sm font-medium"
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+    </div>
+    
+    <div class="flex items-center space-x-4">
+      <a href={toggleLangUrl} class="text-sm font-medium hover:underline">
+        {isId ? 'EN' : 'ID'}
+      </a>
+      <ThemeToggle client:load />
+    </div>
+  </div>
+</header>

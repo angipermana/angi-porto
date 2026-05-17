@@ -1,0 +1,335 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getLangFromUrl, useTranslations } from '@/i18n/ui';
+import { getCollection } from 'astro:content';
+import { services } from '@/data/services';
+import type { CollectionEntry } from 'astro:content';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const isId = lang === 'id';
+
+// Get featured portfolio items
+const allPortfolio = await getCollection('portfolio');
+const featuredPortfolio = allPortfolio.slice(0, 3);
+
+// Get featured blog posts
+const allBlog = await getCollection('blog', ({ data }) =>
+  data.lang === lang && !data.draft && data.featured
+);
+const featuredBlogs = allBlog.slice(0, 3);
+
+// Get testimonials
+const allTestimonials = await getCollection('testimonials');
+
+const stats = [
+  { value: '50+', label: isId ? 'Proyek Selesai' : 'Projects Completed' },
+  { value: '30+', label: isId ? 'Klien Puas' : 'Happy Clients' },
+  { value: '5+', label: isId ? 'Tahun Pengalaman' : 'Years Experience' },
+  { value: '10+', label: isId ? 'Negara Klien' : 'Client Countries' },
+];
+
+const techStack = ['Next.js', 'Astro', 'React', 'Odoo', 'WordPress', 'Tailwind CSS', 'Python', 'SEO'];
+---
+
+<BaseLayout
+  title={isId ? 'Beranda' : 'Home'}
+  description={isId
+    ? 'Angi — Spesialis Digital Marketing, Web Developer & Implementor Odoo. Membantu bisnis berkembang secara online.'
+    : 'Angi — Digital Marketing Specialist, Web Developer & Odoo Implementor. Helping businesses grow online.'}
+>
+  <!-- HERO SECTION -->
+  <section class="relative w-full overflow-hidden py-20 md:py-32 lg:py-40">
+    <!-- Background gradient -->
+    <div class="absolute inset-0 -z-10">
+      <div class="absolute inset-0 bg-gradient-to-br from-background via-background to-primary/5"></div>
+      <div class="absolute top-0 right-0 w-[600px] h-[600px] rounded-full bg-primary/10 blur-3xl -translate-y-1/2 translate-x-1/3"></div>
+      <div class="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-violet-500/10 blur-3xl translate-y-1/2 -translate-x-1/3"></div>
+    </div>
+
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col items-start max-w-4xl gap-6">
+        <div class="inline-flex items-center gap-2 rounded-full border border-border/60 bg-muted/60 px-4 py-1.5 text-sm backdrop-blur-sm">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+          </span>
+          {isId ? 'Tersedia untuk proyek baru' : 'Available for new projects'}
+        </div>
+
+        <h1 class="text-5xl font-extrabold tracking-tight sm:text-6xl md:text-7xl xl:text-8xl leading-[1.1]">
+          <span class="block text-foreground">Hi, I'm</span>
+          <span class="block bg-gradient-to-r from-violet-600 via-purple-500 to-indigo-600 bg-clip-text text-transparent">Angi</span>
+        </h1>
+
+        <p class="text-xl md:text-2xl text-muted-foreground max-w-2xl leading-relaxed">
+          {isId
+            ? 'Spesialis Digital Marketing, Web Developer & Odoo Implementor yang membantu bisnis tumbuh secara digital.'
+            : 'Digital Marketing Specialist, Web Developer & Odoo Implementor helping businesses grow their digital presence.'}
+        </p>
+
+        <div class="flex flex-wrap gap-2 mt-2">
+          {techStack.map(tech => (
+            <span class="inline-flex items-center rounded-md border border-border/50 bg-muted/50 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur-sm">
+              {tech}
+            </span>
+          ))}
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-4 mt-4">
+          <a
+            href={`/${isId ? 'id/' : ''}contact`}
+            class="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 px-8 text-base font-semibold text-white shadow-lg shadow-violet-500/25 hover:shadow-violet-500/40 hover:opacity-90 transition-all duration-200"
+          >
+            {isId ? 'Pekerjakan Saya' : 'Hire Me'}
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
+          </a>
+          <a
+            href={`/${isId ? 'id/' : ''}portfolio`}
+            class="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-border/60 bg-background/80 px-8 text-base font-semibold backdrop-blur-sm hover:bg-muted/60 transition-all duration-200"
+          >
+            {isId ? 'Lihat Karya' : 'View My Work'}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS SECTION -->
+  <section class="w-full py-12 border-y bg-muted/30">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+        {stats.map(stat => (
+          <div class="flex flex-col items-center text-center gap-1">
+            <span class="text-4xl font-extrabold bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent">
+              {stat.value}
+            </span>
+            <span class="text-sm text-muted-foreground">{stat.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES SECTION -->
+  <section class="w-full py-20 md:py-24">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col items-center text-center max-w-2xl mx-auto gap-4 mb-16">
+        <span class="text-sm font-semibold uppercase tracking-widest text-violet-600">{isId ? 'Layanan' : 'Services'}</span>
+        <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">
+          {isId ? 'Apa yang Bisa Saya Lakukan untuk Anda' : 'What I Can Do For You'}
+        </h2>
+        <p class="text-muted-foreground text-lg">
+          {isId
+            ? 'Saya menawarkan layanan digital end-to-end yang membantu bisnis Anda berkembang.'
+            : 'I offer end-to-end digital services that help your business thrive online.'}
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {services.sort((a, b) => a.sortOrder - b.sortOrder).map(service => (
+          <div class={`relative group rounded-2xl border p-8 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 ${service.highlight ? 'bg-gradient-to-br from-violet-600/10 via-purple-500/5 to-background border-violet-500/30' : 'bg-card hover:border-border'}`}>
+            {service.highlight && (
+              <div class="absolute -top-3 left-6 inline-flex items-center rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 px-3 py-1 text-xs font-semibold text-white shadow">
+                Most Popular
+              </div>
+            )}
+            <div class="text-4xl mb-4">{service.icon}</div>
+            <h3 class="text-xl font-bold mb-2">{isId ? service.titleId : service.titleEn}</h3>
+            <p class="text-muted-foreground mb-6">{isId ? service.descriptionId : service.descriptionEn}</p>
+            <ul class="space-y-2 mb-6">
+              {(isId ? service.featuresId : service.featuresEn).map(feature => (
+                <li class="flex items-center gap-2 text-sm">
+                  <svg class="h-4 w-4 text-violet-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                  </svg>
+                  {feature}
+                </li>
+              ))}
+            </ul>
+            <a
+              href={`/${isId ? 'id/' : ''}contact`}
+              class="inline-flex items-center gap-2 text-sm font-semibold text-violet-600 hover:text-violet-700 transition-colors"
+            >
+              {isId ? service.ctaLabelId : service.ctaLabelEn}
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+              </svg>
+            </a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- PORTFOLIO SECTION -->
+  <section class="w-full py-20 md:py-24 bg-muted/30">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+        <div class="max-w-xl">
+          <span class="text-sm font-semibold uppercase tracking-widest text-violet-600">{isId ? 'Portofolio' : 'Portfolio'}</span>
+          <h2 class="text-3xl font-bold tracking-tight sm:text-4xl mt-2">
+            {isId ? 'Proyek Unggulan' : 'Featured Projects'}
+          </h2>
+        </div>
+        <a
+          href={`/${isId ? 'id/' : ''}portfolio`}
+          class="inline-flex items-center gap-2 text-sm font-semibold text-violet-600 hover:underline flex-shrink-0"
+        >
+          {isId ? 'Lihat Semua →' : 'View All →'}
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {featuredPortfolio.map((project: CollectionEntry<'portfolio'>) => (
+          <div class="group rounded-2xl border bg-card overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+            <div class="aspect-video bg-gradient-to-br from-violet-500/20 via-purple-500/20 to-indigo-500/20 relative overflow-hidden">
+              <div class="absolute inset-0 flex items-center justify-center">
+                <span class="text-5xl opacity-30">🚀</span>
+              </div>
+              <div class="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+            </div>
+            <div class="p-6">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="inline-flex items-center rounded-md bg-violet-600/10 text-violet-600 border border-violet-600/20 px-2 py-0.5 text-xs font-medium capitalize">
+                  {project.data.category}
+                </span>
+                {project.data.completedDate && (
+                  <span class="text-xs text-muted-foreground">
+                    {new Date(project.data.completedDate).toLocaleDateString(isId ? 'id-ID' : 'en-US', { year: 'numeric', month: 'short' })}
+                  </span>
+                )}
+              </div>
+              <h3 class="font-bold text-lg mb-2 group-hover:text-violet-600 transition-colors">{project.data.title}</h3>
+              <p class="text-sm text-muted-foreground mb-4 line-clamp-2">{project.data.description}</p>
+              <div class="flex flex-wrap gap-1.5">
+                {project.data.techStack.slice(0, 3).map((tech: string) => (
+                  <span class="inline-flex items-center rounded border border-border/50 bg-muted/50 px-2 py-0.5 text-xs font-mono">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS SECTION -->
+  <section class="w-full py-20 md:py-24">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col items-center text-center max-w-2xl mx-auto gap-4 mb-16">
+        <span class="text-sm font-semibold uppercase tracking-widest text-violet-600">{isId ? 'Testimoni' : 'Testimonials'}</span>
+        <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">
+          {isId ? 'Apa Kata Klien Saya' : 'What My Clients Say'}
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {allTestimonials.map(testimonial => (
+          <div class="rounded-2xl border bg-card p-8 flex flex-col gap-4 hover:shadow-lg transition-shadow">
+            <div class="flex gap-1">
+              {Array.from({ length: testimonial.data.rating }).map(() => (
+                <svg class="w-4 h-4 text-amber-400 fill-amber-400" viewBox="0 0 20 20">
+                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                </svg>
+              ))}
+            </div>
+            <blockquote class="text-muted-foreground text-sm leading-relaxed flex-1">
+              "{testimonial.data.content}"
+            </blockquote>
+            <div class="flex items-center gap-3 pt-4 border-t">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+                {testimonial.data.clientName.charAt(0)}
+              </div>
+              <div>
+                <p class="font-semibold text-sm">{testimonial.data.clientName}</p>
+                <p class="text-xs text-muted-foreground">{testimonial.data.clientTitle}, {testimonial.data.clientCompany}</p>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOG PREVIEW SECTION -->
+  {featuredBlogs.length > 0 && (
+    <section class="w-full py-20 md:py-24 bg-muted/30">
+      <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+          <div class="max-w-xl">
+            <span class="text-sm font-semibold uppercase tracking-widest text-violet-600">{isId ? 'Blog' : 'Blog'}</span>
+            <h2 class="text-3xl font-bold tracking-tight sm:text-4xl mt-2">
+              {isId ? 'Artikel Terbaru' : 'Latest Articles'}
+            </h2>
+          </div>
+          <a href={`/${isId ? 'id/' : ''}blog`} class="inline-flex items-center gap-2 text-sm font-semibold text-violet-600 hover:underline flex-shrink-0">
+            {isId ? 'Lihat Semua →' : 'View All →'}
+          </a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {featuredBlogs.map((post: CollectionEntry<'blog'>) => (
+            <a
+              href={`/${isId ? 'id/' : ''}blog/${post.id.replace(`${lang}/`, '').replace(/\.(md|mdx)$/, '')}`}
+              class="group rounded-2xl border bg-card p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 block"
+            >
+              <div class="flex items-center gap-2 mb-4">
+                <span class="inline-flex items-center rounded-md bg-violet-600/10 text-violet-600 border border-violet-600/20 px-2 py-0.5 text-xs font-medium capitalize">
+                  {post.data.category}
+                </span>
+                <time class="text-xs text-muted-foreground">
+                  {new Date(post.data.publishDate).toLocaleDateString(isId ? 'id-ID' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+                </time>
+              </div>
+              <h3 class="font-bold text-lg mb-2 group-hover:text-violet-600 transition-colors line-clamp-2">{post.data.title}</h3>
+              <p class="text-sm text-muted-foreground line-clamp-3">{post.data.description}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- CTA SECTION -->
+  <section class="w-full py-20 md:py-24">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="relative rounded-3xl overflow-hidden bg-gradient-to-br from-violet-600 via-purple-600 to-indigo-700 p-12 md:p-20 text-center text-white">
+        <div class="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
+        <div class="absolute top-0 right-0 w-64 h-64 rounded-full bg-white/10 blur-3xl -translate-y-1/2 translate-x-1/4"></div>
+        <div class="absolute bottom-0 left-0 w-64 h-64 rounded-full bg-white/10 blur-3xl translate-y-1/2 -translate-x-1/4"></div>
+        <div class="relative flex flex-col items-center gap-6 max-w-2xl mx-auto">
+          <h2 class="text-3xl md:text-5xl font-extrabold tracking-tight">
+            {isId ? 'Mari Bekerja Sama' : "Let's Work Together"}
+          </h2>
+          <p class="text-white/80 text-lg md:text-xl">
+            {isId
+              ? 'Punya proyek yang menarik? Saya siap membantu Anda mewujudkannya.'
+              : "Have an exciting project? I'm ready to help you bring it to life."}
+          </p>
+          <div class="flex flex-col sm:flex-row gap-4">
+            <a
+              href={`/${isId ? 'id/' : ''}contact`}
+              class="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-white text-violet-700 px-8 text-base font-bold hover:bg-white/90 transition-colors shadow-xl"
+            >
+              {isId ? 'Hubungi Saya' : 'Get In Touch'}
+            </a>
+            <a
+              href="/cv-angi.pdf"
+              download
+              class="inline-flex h-12 items-center justify-center gap-2 rounded-lg border-2 border-white/40 bg-white/10 backdrop-blur px-8 text-base font-semibold text-white hover:bg-white/20 transition-colors"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              {isId ? 'Unduh CV' : 'Download CV'}
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

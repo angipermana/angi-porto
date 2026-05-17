@@ -1,0 +1,133 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getLangFromUrl } from '@/i18n/ui';
+import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+
+const lang = getLangFromUrl(Astro.url);
+const isId = lang === 'id';
+
+const allPortfolio = await getCollection('portfolio');
+const categories = ['all', ...new Set(allPortfolio.map(p => p.data.category))];
+
+const categoryLabels: Record<string, { en: string; id: string }> = {
+  all: { en: 'All Projects', id: 'Semua Proyek' },
+  website: { en: 'Website', id: 'Website' },
+  seo: { en: 'SEO', id: 'SEO' },
+  odoo: { en: 'Odoo', id: 'Odoo' },
+  plugin: { en: 'Plugin', id: 'Plugin' },
+  ads: { en: 'Ads', id: 'Iklan' },
+};
+---
+
+<BaseLayout
+  title={isId ? 'Portofolio' : 'Portfolio'}
+  description={isId
+    ? 'Lihat proyek-proyek terbaik Angi: website, SEO, Odoo, dan digital marketing untuk klien lokal dan internasional.'
+    : "Explore Angi's best projects: websites, SEO, Odoo, and digital marketing for local and international clients."}
+>
+  <!-- HERO -->
+  <section class="w-full py-20 md:py-28">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-3xl mx-auto">
+      <span class="text-sm font-semibold uppercase tracking-widest text-violet-600">{isId ? 'Portofolio' : 'Portfolio'}</span>
+      <h1 class="text-4xl md:text-5xl xl:text-6xl font-extrabold tracking-tight leading-[1.1] mt-4 mb-6">
+        {isId ? 'Proyek yang Pernah Saya Kerjakan' : 'Projects I Have Built'}
+      </h1>
+      <p class="text-muted-foreground text-lg leading-relaxed">
+        {isId
+          ? 'Kumpulan karya terbaik saya dari berbagai klien dan industri. Setiap proyek menceritakan solusi nyata.'
+          : 'A collection of my best work across various clients and industries. Each project tells a story of real solutions.'}
+      </p>
+    </div>
+  </section>
+
+  <!-- FILTER + GRID -->
+  <section class="w-full pb-24">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Category Filter -->
+      <div class="flex flex-wrap gap-2 justify-center mb-12" id="filter-buttons">
+        {categories.map(cat => (
+          <button
+            data-filter={cat}
+            class={`px-4 py-2 rounded-lg text-sm font-semibold border transition-all duration-200 filter-btn ${cat === 'all' ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white border-transparent shadow' : 'bg-background border-border text-muted-foreground hover:border-violet-500 hover:text-violet-600'}`}
+          >
+            {categoryLabels[cat] ? (isId ? categoryLabels[cat].id : categoryLabels[cat].en) : cat}
+          </button>
+        ))}
+      </div>
+
+      <!-- Portfolio Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="portfolio-grid">
+        {allPortfolio.map((project: CollectionEntry<'portfolio'>) => (
+          <a
+            href={`/${isId ? 'id/' : ''}portfolio/${project.id.replace(/\.(md|mdx)$/, '')}`}
+            data-category={project.data.category}
+            class="portfolio-item group rounded-2xl border bg-card overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 block"
+          >
+            <div class="aspect-video bg-gradient-to-br from-violet-500/20 via-purple-500/20 to-indigo-500/20 relative overflow-hidden">
+              <div class="absolute inset-0 flex items-center justify-center text-5xl opacity-30">
+                {project.data.category === 'seo' ? '📈' : project.data.category === 'odoo' ? '⚙️' : '🌐'}
+              </div>
+              <div class="absolute inset-0 bg-gradient-to-t from-background/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div class="absolute bottom-4 left-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                <span class="inline-flex items-center gap-1 text-xs font-semibold text-white bg-black/50 backdrop-blur rounded-full px-3 py-1">
+                  {isId ? 'Lihat Detail →' : 'View Details →'}
+                </span>
+              </div>
+            </div>
+            <div class="p-6">
+              <div class="flex items-center justify-between mb-3">
+                <span class="inline-flex items-center rounded-md bg-violet-600/10 text-violet-600 border border-violet-600/20 px-2 py-0.5 text-xs font-medium capitalize">
+                  {categoryLabels[project.data.category] ? (isId ? categoryLabels[project.data.category].id : categoryLabels[project.data.category].en) : project.data.category}
+                </span>
+                {project.data.completedDate && (
+                  <span class="text-xs text-muted-foreground">
+                    {new Date(project.data.completedDate).toLocaleDateString(isId ? 'id-ID' : 'en-US', { year: 'numeric', month: 'short' })}
+                  </span>
+                )}
+              </div>
+              <h2 class="font-bold text-lg mb-2 group-hover:text-violet-600 transition-colors">{project.data.title}</h2>
+              <p class="text-sm text-muted-foreground mb-4 line-clamp-2">{project.data.description}</p>
+              <div class="flex flex-wrap gap-1.5">
+                {project.data.techStack.slice(0, 4).map((tech: string) => (
+                  <span class="inline-flex items-center rounded border border-border/50 bg-muted/50 px-2 py-0.5 text-xs font-mono">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll('.filter-btn');
+  const items = document.querySelectorAll('.portfolio-item');
+
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const filter = btn.getAttribute('data-filter');
+
+      // Update button styles
+      buttons.forEach(b => {
+        b.classList.remove('bg-gradient-to-r', 'from-violet-600', 'to-indigo-600', 'text-white', 'border-transparent', 'shadow');
+        b.classList.add('bg-background', 'border-border', 'text-muted-foreground');
+      });
+      btn.classList.add('bg-gradient-to-r', 'from-violet-600', 'to-indigo-600', 'text-white', 'border-transparent', 'shadow');
+      btn.classList.remove('bg-background', 'border-border', 'text-muted-foreground');
+
+      // Filter items
+      items.forEach(item => {
+        const category = item.getAttribute('data-category');
+        if (filter === 'all' || category === filter) {
+          (item as HTMLElement).style.display = 'block';
+        } else {
+          (item as HTMLElement).style.display = 'none';
+        }
+      });
+    });
+  });
+</script>

@@ -1,0 +1,243 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getLangFromUrl } from '@/i18n/ui';
+
+const lang = getLangFromUrl(Astro.url);
+const isId = lang === 'id';
+
+const budgetOptions = [
+  { value: 'under-500', label: '< $500' },
+  { value: '500-1000', label: '$500 – $1,000' },
+  { value: '1000-3000', label: '$1,000 – $3,000' },
+  { value: '3000-plus', label: '$3,000+' },
+  { value: 'not-sure', label: isId ? 'Belum Tahu' : 'Not Sure Yet' },
+];
+
+const serviceOptions = [
+  { value: 'web-dev', label: isId ? 'Web Development' : 'Web Development' },
+  { value: 'seo', label: 'SEO & Digital Marketing' },
+  { value: 'odoo', label: isId ? 'Implementasi Odoo' : 'Odoo Implementation' },
+  { value: 'plugin', label: isId ? 'Plugin WordPress' : 'WordPress Plugin' },
+  { value: 'other', label: isId ? 'Lainnya' : 'Other' },
+];
+---
+
+<BaseLayout
+  title={isId ? 'Kontak' : 'Contact'}
+  description={isId
+    ? 'Hubungi Angi untuk proyek web development, SEO, digital marketing, atau implementasi Odoo. Respons dalam 24 jam.'
+    : "Contact Angi for web development, SEO, digital marketing, or Odoo implementation projects. Response within 24 hours."}
+>
+  <!-- HERO -->
+  <section class="w-full py-20 md:py-24">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto text-center">
+      <span class="text-sm font-semibold uppercase tracking-widest text-violet-600">{isId ? 'Kontak' : 'Contact'}</span>
+      <h1 class="text-4xl md:text-5xl xl:text-6xl font-extrabold tracking-tight leading-[1.1] mt-4 mb-6">
+        {isId ? "Mari Mulai Proyek Anda" : "Let's Start Your Project"}
+      </h1>
+      <p class="text-muted-foreground text-lg leading-relaxed">
+        {isId
+          ? 'Ceritakan proyek Anda dan saya akan merespons dalam 24 jam. Konsultasi pertama gratis.'
+          : "Tell me about your project and I'll respond within 24 hours. First consultation is free."}
+      </p>
+    </div>
+  </section>
+
+  <section class="w-full pb-24">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-10 max-w-5xl mx-auto">
+        <!-- Contact Info -->
+        <div class="lg:col-span-2 flex flex-col gap-6">
+          <div>
+            <h2 class="text-xl font-bold mb-4">
+              {isId ? 'Informasi Kontak' : 'Contact Information'}
+            </h2>
+            <div class="space-y-4">
+              {[
+                { icon: '📧', label: 'Email', value: 'angi@angistudio.dev', href: 'mailto:angi@angistudio.dev' },
+                { icon: '💬', label: 'WhatsApp', value: '+62 xxx xxxx xxxx', href: 'https://wa.me/62xxx' },
+                { icon: '🕐', label: isId ? 'Waktu Respons' : 'Response Time', value: isId ? '< 24 jam' : '< 24 hours', href: null },
+                { icon: '🌍', label: isId ? 'Zona Waktu' : 'Timezone', value: 'WIB (UTC+7)', href: null },
+              ].map(item => (
+                <div class="flex items-start gap-3">
+                  <span class="text-xl mt-0.5">{item.icon}</span>
+                  <div>
+                    <p class="text-xs text-muted-foreground uppercase tracking-widest font-medium">{item.label}</p>
+                    {item.href ? (
+                      <a href={item.href} class="font-medium hover:text-violet-600 transition-colors">{item.value}</a>
+                    ) : (
+                      <p class="font-medium">{item.value}</p>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div class="rounded-2xl border bg-card p-6">
+            <h3 class="font-bold mb-3">
+              {isId ? 'Mengapa Memilih Saya?' : 'Why Work With Me?'}
+            </h3>
+            <ul class="space-y-2">
+              {[
+                isId ? '✅ 5+ tahun pengalaman' : '✅ 5+ years experience',
+                isId ? '✅ Klien dari 10+ negara' : '✅ Clients from 10+ countries',
+                isId ? '✅ Garansi bug-fix 30 hari' : '✅ 30-day bug-fix warranty',
+                isId ? '✅ Komunikasi dalam EN & ID' : '✅ Communication in EN & ID',
+                isId ? '✅ Transparan & tepat waktu' : '✅ Transparent & on-time',
+              ].map(item => (
+                <li class="text-sm text-muted-foreground">{item}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <!-- Contact Form -->
+        <div class="lg:col-span-3">
+          <div class="rounded-2xl border bg-card p-8 shadow-lg">
+            <h2 class="text-xl font-bold mb-6">{isId ? 'Kirim Pesan' : 'Send a Message'}</h2>
+            <form
+              id="contact-form"
+              action="https://formspree.io/f/YOUR_FORM_ID"
+              method="POST"
+              class="space-y-5"
+            >
+              <!-- Honeypot -->
+              <input type="text" name="_gotcha" class="hidden" />
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="name" class="block text-sm font-medium mb-1.5">
+                    {isId ? 'Nama *' : 'Name *'}
+                  </label>
+                  <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    required
+                    placeholder={isId ? 'Nama lengkap Anda' : 'Your full name'}
+                    class="w-full rounded-lg border border-input bg-background px-4 py-2.5 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-transparent transition-shadow"
+                  />
+                </div>
+                <div>
+                  <label for="email" class="block text-sm font-medium mb-1.5">
+                    Email *
+                  </label>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    required
+                    placeholder="you@example.com"
+                    class="w-full rounded-lg border border-input bg-background px-4 py-2.5 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-transparent transition-shadow"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="service" class="block text-sm font-medium mb-1.5">
+                  {isId ? 'Layanan yang Dibutuhkan' : 'Service Needed'}
+                </label>
+                <select
+                  id="service"
+                  name="service"
+                  class="w-full rounded-lg border border-input bg-background px-4 py-2.5 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-transparent transition-shadow"
+                >
+                  <option value="">{isId ? 'Pilih layanan...' : 'Select a service...'}</option>
+                  {serviceOptions.map(opt => (
+                    <option value={opt.value}>{opt.label}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label for="budget" class="block text-sm font-medium mb-1.5">
+                  {isId ? 'Budget Range' : 'Budget Range'}
+                </label>
+                <select
+                  id="budget"
+                  name="budget"
+                  class="w-full rounded-lg border border-input bg-background px-4 py-2.5 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-transparent transition-shadow"
+                >
+                  <option value="">{isId ? 'Pilih budget...' : 'Select budget...'}</option>
+                  {budgetOptions.map(opt => (
+                    <option value={opt.value}>{opt.label}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label for="message" class="block text-sm font-medium mb-1.5">
+                  {isId ? 'Pesan *' : 'Message *'}
+                </label>
+                <textarea
+                  id="message"
+                  name="message"
+                  rows={5}
+                  required
+                  placeholder={isId
+                    ? 'Ceritakan proyek Anda: apa yang ingin dibangun, tujuan, dan timeline yang diharapkan...'
+                    : 'Tell me about your project: what you want to build, goals, and expected timeline...'}
+                  class="w-full rounded-lg border border-input bg-background px-4 py-2.5 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-transparent transition-shadow resize-none"
+                ></textarea>
+              </div>
+
+              <button
+                type="submit"
+                id="submit-btn"
+                class="w-full inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 px-8 text-base font-bold text-white shadow-lg shadow-violet-500/25 hover:opacity-90 transition-all"
+              >
+                {isId ? 'Kirim Pesan' : 'Send Message'}
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                </svg>
+              </button>
+
+              <p class="text-xs text-center text-muted-foreground">
+                {isId
+                  ? 'Dengan mengirim form ini, Anda menyetujui bahwa data Anda digunakan untuk keperluan komunikasi.'
+                  : 'By submitting this form, you agree that your data will be used for communication purposes.'}
+              </p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement;
+  const btn = document.getElementById('submit-btn') as HTMLButtonElement;
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    btn.textContent = 'Sending...';
+    btn.disabled = true;
+
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { 'Accept': 'application/json' },
+      });
+
+      if (response.ok) {
+        form.innerHTML = `
+          <div class="text-center py-10">
+            <p class="text-5xl mb-4">🎉</p>
+            <h3 class="text-xl font-bold mb-2">Message Sent!</h3>
+            <p class="text-muted-foreground">Thank you! I'll get back to you within 24 hours.</p>
+          </div>
+        `;
+      } else {
+        btn.textContent = 'Send Message';
+        btn.disabled = false;
+        alert('Something went wrong. Please try again or email me directly.');
+      }
+    } catch {
+      btn.textContent = 'Send Message';
+      btn.disabled = false;
+    }
+  });
+</script>

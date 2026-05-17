@@ -1,0 +1,108 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getLangFromUrl } from '@/i18n/ui';
+import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+
+const lang = getLangFromUrl(Astro.url);
+const isId = lang === 'id';
+
+const allPlugins = await getCollection('plugins');
+const featuredPlugins = allPlugins.filter(p => p.data.featured);
+const otherPlugins = allPlugins.filter(p => !p.data.featured);
+---
+
+<BaseLayout
+  title={isId ? 'Plugin WordPress' : 'WordPress Plugins'}
+  description={isId
+    ? 'Plugin WordPress premium buatan Angi. Beli langsung dari developernya — berkualitas, terupdate, dan bergaransi.'
+    : "Premium WordPress plugins built by Angi. Buy directly from the developer — quality, updated, and supported."}
+>
+  <!-- HERO -->
+  <section class="relative w-full py-20 md:py-28 overflow-hidden">
+    <div class="absolute inset-0 -z-10">
+      <div class="absolute inset-0 bg-gradient-to-br from-background via-background to-purple-500/5"></div>
+    </div>
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-3xl mx-auto">
+      <span class="text-sm font-semibold uppercase tracking-widest text-violet-600">{isId ? 'Plugin Store' : 'Plugin Store'}</span>
+      <h1 class="text-4xl md:text-5xl xl:text-6xl font-extrabold tracking-tight leading-[1.1] mt-4 mb-6">
+        {isId ? 'Plugin WordPress Premium' : 'Premium WordPress Plugins'}
+      </h1>
+      <p class="text-muted-foreground text-lg leading-relaxed">
+        {isId
+          ? 'Plugin berkualitas tinggi yang saya bangun dan gunakan sendiri. Beli langsung, unduh, dan pasang dalam menit.'
+          : "High-quality plugins I build and use myself. Buy directly, download, and install in minutes."}
+      </p>
+    </div>
+  </section>
+
+  <!-- PLUGINS GRID -->
+  <section class="w-full pb-24">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      {[...featuredPlugins, ...otherPlugins].length === 0 ? (
+        <div class="text-center py-20">
+          <p class="text-5xl mb-4">🔌</p>
+          <h2 class="text-2xl font-bold mb-2">{isId ? 'Segera Hadir' : 'Coming Soon'}</h2>
+          <p class="text-muted-foreground">{isId ? 'Plugin pertama sedang dalam pengembangan!' : 'First plugin is under development!'}</p>
+        </div>
+      ) : (
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[...featuredPlugins, ...otherPlugins].map((plugin: CollectionEntry<'plugins'>) => (
+            <div class="group rounded-2xl border bg-card overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+              <!-- Plugin cover -->
+              <div class="aspect-video bg-gradient-to-br from-violet-500/20 via-purple-500/20 to-indigo-500/20 relative overflow-hidden flex items-center justify-center">
+                <div class="text-6xl">🔌</div>
+                {plugin.data.featured && (
+                  <div class="absolute top-3 left-3 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-xs font-bold px-3 py-1 shadow">
+                    Featured
+                  </div>
+                )}
+              </div>
+              <div class="p-6">
+                <div class="flex items-start justify-between mb-2">
+                  <h2 class="font-bold text-xl group-hover:text-violet-600 transition-colors">{plugin.data.name}</h2>
+                  <span class="text-lg font-extrabold text-violet-600 ml-4 flex-shrink-0">
+                    ${plugin.data.price}
+                  </span>
+                </div>
+                <p class="text-sm text-muted-foreground mb-4">{plugin.data.tagline}</p>
+
+                <ul class="space-y-1.5 mb-6">
+                  {plugin.data.features.slice(0, 3).map((feature: string) => (
+                    <li class="flex items-center gap-2 text-sm">
+                      <svg class="h-3.5 w-3.5 text-violet-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                      </svg>
+                      <span class="text-muted-foreground">{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div class="flex gap-3">
+                  <a
+                    href={plugin.data.buyUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    class="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow hover:opacity-90 transition-opacity"
+                  >
+                    {isId ? 'Beli Sekarang' : 'Buy Now'} — ${plugin.data.price}
+                  </a>
+                  <a
+                    href={`/${isId ? 'id/' : ''}plugins/${plugin.id.replace(/\.(md|mdx)$/, '')}`}
+                    class="inline-flex items-center justify-center rounded-lg border border-border px-4 py-2.5 text-sm font-semibold hover:bg-muted transition-colors"
+                  >
+                    {isId ? 'Detail' : 'Details'}
+                  </a>
+                </div>
+
+                <p class="text-xs text-center text-muted-foreground mt-3">
+                  v{plugin.data.version} · {isId ? 'Bayar sekali, gunakan selamanya' : 'One-time purchase, use forever'}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

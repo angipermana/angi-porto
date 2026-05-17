@@ -1,0 +1,107 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getLangFromUrl } from '@/i18n/ui';
+import { getCollection, render } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const plugins = await getCollection('plugins');
+  return plugins.map(plugin => ({
+    params: { slug: plugin.id.replace(/\.(md|mdx)$/, '') },
+    props: { plugin },
+  }));
+};
+
+const { plugin } = Astro.props;
+const { Content } = await render(plugin);
+const lang = getLangFromUrl(Astro.url);
+const isId = lang === 'id';
+---
+
+<BaseLayout
+  title={plugin.data.name}
+  description={plugin.data.tagline}
+>
+  <article class="w-full py-16 md:py-24">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
+      <!-- Back -->
+      <a href={`/${isId ? 'id/' : ''}plugins`} class="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-10 group transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        {isId ? 'Kembali ke Plugin Store' : 'Back to Plugin Store'}
+      </a>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+        <!-- Main content -->
+        <div class="lg:col-span-2">
+          <div class="aspect-video rounded-2xl bg-gradient-to-br from-violet-500/20 via-purple-500/20 to-indigo-500/20 flex items-center justify-center text-7xl border mb-8">
+            🔌
+          </div>
+          <div class="flex flex-wrap gap-2 mb-4">
+            {plugin.data.tags.map((tag: string) => (
+              <span class="inline-flex items-center rounded-full border border-border/50 px-3 py-1 text-sm text-muted-foreground">#{tag}</span>
+            ))}
+          </div>
+          <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight mb-3">{plugin.data.name}</h1>
+          <p class="text-xl text-muted-foreground mb-8">{plugin.data.tagline}</p>
+
+          <div class="prose prose-lg dark:prose-invert max-w-none">
+            <Content />
+          </div>
+
+          <div class="mt-10">
+            <h2 class="text-2xl font-bold mb-6">{isId ? 'Fitur Lengkap' : 'All Features'}</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {plugin.data.features.map((feature: string) => (
+                <div class="flex items-center gap-3 rounded-xl border bg-card p-4">
+                  <div class="flex-shrink-0 w-6 h-6 rounded-full bg-violet-600/15 flex items-center justify-center">
+                    <svg class="h-3.5 w-3.5 text-violet-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                    </svg>
+                  </div>
+                  <span class="text-sm font-medium">{feature}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar / Buy box -->
+        <div class="lg:col-span-1">
+          <div class="sticky top-24 rounded-2xl border bg-card p-6 shadow-xl">
+            <p class="text-4xl font-extrabold text-violet-600 mb-1">${plugin.data.price} <span class="text-sm font-normal text-muted-foreground">{plugin.data.currency}</span></p>
+            <p class="text-sm text-muted-foreground mb-6">{isId ? 'Bayar sekali, gunakan selamanya' : 'One-time purchase, use forever'}</p>
+
+            <a
+              href={plugin.data.buyUrl}
+              target="_blank"
+              rel="noreferrer"
+              class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 px-6 py-3 text-base font-bold text-white shadow-lg hover:opacity-90 transition-opacity mb-4"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+              {isId ? 'Beli Sekarang' : 'Buy Now'}
+            </a>
+
+            <div class="space-y-2 pt-4 border-t">
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-muted-foreground">{isId ? 'Versi' : 'Version'}</span>
+                <span class="font-medium">v{plugin.data.version}</span>
+              </div>
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-muted-foreground">{isId ? 'Kompatibel' : 'Compatible'}</span>
+                <span class="font-medium">WP 6.0+</span>
+              </div>
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-muted-foreground">{isId ? 'Support' : 'Support'}</span>
+                <span class="font-medium">6 {isId ? 'bulan' : 'months'}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

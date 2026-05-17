@@ -1,0 +1,93 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getLangFromUrl } from '@/i18n/ui';
+import { getCollection, render } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const projects = await getCollection('portfolio');
+  return projects.map(project => ({
+    params: { slug: project.id.replace(/\.(md|mdx)$/, '') },
+    props: { project },
+  }));
+};
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const lang = getLangFromUrl(Astro.url);
+const isId = lang === 'id';
+---
+
+<BaseLayout
+  title={project.data.title}
+  description={project.data.description}
+>
+  <article class="w-full py-20 md:py-28">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
+      <!-- Back -->
+      <a href={`/${isId ? 'id/' : ''}portfolio`} class="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-8 group transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        {isId ? 'Kembali ke Portofolio' : 'Back to Portfolio'}
+      </a>
+
+      <!-- Header -->
+      <div class="mb-10">
+        <div class="flex flex-wrap items-center gap-3 mb-4">
+          <span class="inline-flex items-center rounded-md bg-violet-600/10 text-violet-600 border border-violet-600/20 px-3 py-1 text-sm font-medium capitalize">
+            {project.data.category}
+          </span>
+          {project.data.completedDate && (
+            <span class="text-sm text-muted-foreground">
+              {isId ? 'Selesai' : 'Completed'}: {new Date(project.data.completedDate).toLocaleDateString(isId ? 'id-ID' : 'en-US', { year: 'numeric', month: 'long' })}
+            </span>
+          )}
+        </div>
+        <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight mb-4">{project.data.title}</h1>
+        <p class="text-xl text-muted-foreground">{project.data.description}</p>
+      </div>
+
+      <!-- Cover image placeholder -->
+      <div class="aspect-video rounded-2xl bg-gradient-to-br from-violet-500/20 via-purple-500/20 to-indigo-500/20 flex items-center justify-center mb-10 text-6xl border">
+        {project.data.category === 'seo' ? '📈' : project.data.category === 'odoo' ? '⚙️' : '🌐'}
+      </div>
+
+      <!-- Meta grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
+        <div class="rounded-xl border bg-card p-5">
+          <p class="text-xs text-muted-foreground uppercase tracking-widest mb-1">{isId ? 'Klien' : 'Client'}</p>
+          <p class="font-semibold">{project.data.clientName || (isId ? 'Anonim' : 'Anonymous')}</p>
+        </div>
+        <div class="rounded-xl border bg-card p-5">
+          <p class="text-xs text-muted-foreground uppercase tracking-widest mb-1">{isId ? 'Tech Stack' : 'Tech Stack'}</p>
+          <div class="flex flex-wrap gap-1 mt-1">
+            {project.data.techStack.map((tech: string) => (
+              <span class="text-xs bg-muted border rounded px-1.5 py-0.5 font-mono">{tech}</span>
+            ))}
+          </div>
+        </div>
+        <div class="rounded-xl border bg-card p-5">
+          <p class="text-xs text-muted-foreground uppercase tracking-widest mb-2">{isId ? 'Link' : 'Links'}</p>
+          <div class="flex gap-3">
+            {project.data.liveUrl && (
+              <a href={project.data.liveUrl} target="_blank" rel="noreferrer" class="text-sm font-semibold text-violet-600 hover:underline">
+                {isId ? 'Live Site →' : 'Live Site →'}
+              </a>
+            )}
+            {project.data.githubUrl && (
+              <a href={project.data.githubUrl} target="_blank" rel="noreferrer" class="text-sm font-semibold text-violet-600 hover:underline">
+                GitHub →
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="prose prose-lg dark:prose-invert max-w-none">
+        <Content />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
